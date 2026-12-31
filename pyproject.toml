@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "apple-re"
+version = "0.2.0"
+description = "Independent, open tools for your own Apple data and devices, one folder per service."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.9"
+dependencies = ["cryptography>=42"]
+
+[project.optional-dependencies]
+nearby = ["bleak>=0.21", "zeroconf>=0.132"]
+paircode = ["numpy>=1.22", "pillow>=9"]
+verify = ["pyobjc-framework-Cocoa>=10; sys_platform == 'darwin'"]
+test = ["pytest>=7"]
+
+[project.scripts]
+apple = "apple_re.cli:main"
+
+[tool.setuptools]
+packages = ["apple_re", "apple_re.common", "apple_re.backup", "apple_re.messages", "apple_re.music", "apple_re.nearby", "apple_re.notes", "apple_re.paircode", "apple_re.phone", "apple_re.photos", "apple_re.records"]
+
+[tool.setuptools.package-data]
+"apple_re.paircode" = ["cloud.html"]

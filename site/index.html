@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; media-src blob:; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>apple-re: hide a message in a cloud</title>
+<meta name="description" content="Hide text in a glowing cloud, the way Apple's setup animation does, and read it with a camera. Plus open tools for your own Apple data and devices.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<main>
+  <div class="hero">
+    <div class="words">
+      <h1>This cloud is saying something.</h1>
+      <p>When you set up an Apple Watch, it shows a swirling cloud for your iPhone's camera. A message is hidden in its colors. Now you can hide your own.</p>
+      <label for="text">Your hidden message</label>
+      <input type="text" id="text" autocomplete="off" spellcheck="false" aria-describedby="left">
+      <p class="note" id="left" role="status"></p>
+      <div class="row">
+        <button class="main" id="full">Show full screen</button>
+        <button id="copy">Copy link for another device</button>
+      </div>
+      <p class="note" id="copied" role="status"></p>
+    </div>
+    <div class="orb"><canvas id="cloud" role="img" aria-label="A glowing, moving cloud with your message hidden in it"></canvas></div>
+    <button id="close">Close</button>
+  </div>
+
+  <section id="read">
+    <h2>Read a cloud</h2>
+    <p>Show a cloud on one device and point another one at it. Short messages need a single good picture. Longer ones take a few seconds.</p>
+    <div class="row">
+      <button class="main" id="camera">Use the camera</button>
+      <label class="button file">Choose a photo or video<input type="file" id="file" accept="image/*,video/*"></label>
+    </div>
+    <p class="note" id="status" role="status"></p>
+    <div class="viewer" id="viewer" hidden><video id="video" playsinline muted></video></div>
+    <div class="result" id="result" role="status" hidden><p class="quiet">The cloud says</p><p id="message"></p></div>
+    <p class="quiet">Nothing you type, film or choose leaves your device. The camera reader is new and has only been tested with simulated pictures, so a real camera may need a few tries. Don't film a real Apple Watch cloud for others: it holds a secret pairing key.</p>
+  </section>
+
+  <section id="suite">
+    <h2>The rest of the suite</h2>
+    <p>These tools work with files, Bluetooth or Wi-Fi that a web page can't reach, so they run on your own computer. They only touch your own data and devices.</p>
+    <ul class="tools">
+      <li><h3>AirDrop without Apple</h3><p>Send to and receive from iPhones and Macs, or let any browser on your network join in. Mac, and Linux with the right Wi-Fi card.</p><p><a href="https://github.com/faarisaahmed/airdrop-re">airdrop-re</a></p></li>
+      <li><h3>Open an iPhone backup</h3><p>Browse and decrypt your own backup, with your password. Not yet tried on a real iPhone's backup.</p><code>apple backup</code></li>
+      <li><h3>Messages</h3><p>iMessage and SMS as web pages, text or JSON, with photos, reactions and replies.</p><code>apple messages</code></li>
+      <li><h3>Notes</h3><p>Your notes as Markdown, with checklists, tables and pictures.</p><code>apple notes</code></li>
+      <li><h3>Photos</h3><p>Originals and edits with albums, captions and places. Public shared albums too.</p><code>apple photos</code></li>
+      <li><h3>Contacts, calls and more</h3><p>Also reminders, Safari and voice memos, in files that open anywhere.</p><code>apple contacts</code></li>
+      <li><h3>Music library history</h3><p>See which songs vanished, changed or moved since your last snapshot.</p><code>apple music</code></li>
+      <li><h3>What's around you</h3><p>AirPods battery, Apple devices on your network, and AirTags that travel with you.</p><code>apple nearby</code></li>
+      <li><h3>iPhone on a Linux desktop</h3><p>Notifications and music controls over Bluetooth. Still needs a test on real hardware.</p><code>apple phone</code></li>
+    </ul>
+    <h3 id="install">Install</h3>
+    <p>You need <a href="https://docs.astral.sh/uv/">uv</a>, a free tool that installs Python programs. Then run:</p>
+    <pre><code>uv tool install "apple-re[nearby,paircode] @ git+https://github.com/faarisaahmed/apple-re"
+apple --help</code></pre>
+    <p><a href="https://github.com/faarisaahmed/apple-re">Code, instructions and what has been tested</a></p>
+  </section>
+
+  <section id="how">
+    <h2>How the cloud works</h2>
+    <p>Ten times a second, the cloud shifts its colors by a tiny amount: a little more red and blue, a little less green, or the reverse. The brightness hardly changes, so you barely notice.</p>
+    <p>A fixed pattern of 64 waves tells the camera where the cloud is and how it's tilted. Every bit of the message is spread over 16 places, with extra bits to repair mistakes. Each moment carries a different mix of the whole message, so it doesn't matter which moments your camera catches.</p>
+    <p><a href="https://github.com/faarisaahmed/apple-re/blob/main/docs/paircode/FORMAT.md">The full format</a>, with credit to <a href="https://github.com/LordixDemon/apple_watch_connector">apple_watch_connector</a>, which described much of the message coding first.</p>
+  </section>
+</main>
+<footer><p>An independent project, not made or approved by Apple. Apple Watch, iPhone, AirDrop, AirPods and AirTag are Apple's trademarks.</p></footer>
+</body>
+</html>

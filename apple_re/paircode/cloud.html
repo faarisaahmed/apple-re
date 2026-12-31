@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cloud code</title>
+<style>
+  html, body { height: 100%; margin: 0; background: #05060a; }
+  body { display: grid; place-items: center; }
+  canvas { width: 512px; height: 512px; max-width: 100vw; border-radius: 50%; image-rendering: pixelated; }
+</style>
+<canvas id="cloud" width="512" height="512" role="img" aria-label="A glowing cloud with a hidden code"></canvas>
+<script>
+"use strict";
+const S = /*SETTINGS*/null;
+const SIDE = 128, FRAMES = 32, W = 512, CELL = 2;
+const packed = Uint8Array.from(atob(S.tiles), c => c.charCodeAt(0));
+
+// The fixed waves that let a camera find the code
+const waves = new Float32Array(SIDE * SIDE);
+for (let y = 0; y < SIDE; y++) for (let x = 0; x < SIDE; x++) {
+  let v = 0;
+  for (const [fx, fy, p] of S.waves) v += Math.cos(2 * Math.PI * (fx * x + fy * y) / SIDE + p);
+  waves[y * SIDE + x] = Math.round(v * S.waveHeight * 100) / 100 * S.wave;
+}
+const codes = Array.from({ length: FRAMES }, (_, n) => {
+  const out = new Float32Array(SIDE * SIDE);
+  for (let i = 0; i < out.length; i++) {
+    const bit = packed[n * SIDE * SIDE / 8 + (i >> 3)] >> (7 - (i & 7)) & 1;
+    out[i] = waves[i] + (bit ? S.bit : -S.bit);
+  }
+  return out;
+});
+
+// The cloud itself: soft drifting dots, drawn small and stretched
+const canvas = document.getElementById("cloud"), ctx = canvas.getContext("2d", { willReadFrequently: true });
+const soft = document.createElement("canvas"); soft.width = soft.height = 128;
+const sctx = soft.getContext("2d");
+const dots = Array.from({ length: 170 }, (_, i) => ({
+  a: i * 2.399963, r: 58 * Math.sqrt((i + .5) / 170), size: 5 + (i * 7 % 9), hue: 195 + (i * 37 % 95), speed: .12 + (i * 13 % 10) / 45 }));
+function cloud(t) {
+  sctx.globalCompositeOperation = "source-over";
+  sctx.fillStyle = "rgb(58,62,84)"; sctx.fillRect(0, 0, 128, 128);
+  for (const d of dots) {
+    const a = d.a + t * d.speed * .35, r = d.r + 4 * Math.sin(t * d.speed * 3 + d.a);
+    const x = 64 + r * Math.cos(a), y = 64 + r * Math.sin(a);
+    const g = sctx.createRadialGradient(x, y, 0, x, y, d.size);
+    g.addColorStop(0, `hsla(${d.hue},60%,70%,.55)`); g.addColorStop(1, `hsla(${d.hue},60%,60%,0)`);
+    sctx.fillStyle = g; sctx.fillRect(x - d.size, y - d.size, 2 * d.size, 2 * d.size);
+  }
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(soft, 0, 0, W, W);
+}
+let last = -1;
+function draw(ms) {
+  const step = Math.floor(ms / 100);                   // ten codes a second, like Apple's
+  if (step !== last) {
+    last = step;
+    cloud(ms / 1000);
+    const image = ctx.getImageData(0, 0, W, W), px = image.data, code = codes[step % FRAMES];
+    for (let y = 0, i = 0; y < W; y++) {
+      const row = (y / CELL | 0) % SIDE * SIDE;
+      for (let x = 0; x < W; x++, i += 4) {
+        const v = code[row + (x / CELL | 0) % SIDE];
+        for (let c = 0; c < 3; c++) px[i + c] += v * S.color[c];   // the array rounds and clips by itself
+      }
+    }
+    ctx.putImageData(image, 0, 0);
+  }
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+</script>
+</html>
